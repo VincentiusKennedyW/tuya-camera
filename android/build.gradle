@@ -1,0 +1,43 @@
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+        // Tuya SDK Maven Repositories
+        maven { url "https://maven-other.tuya.com/repository/maven-releases/" }
+        maven { url "https://maven-other.tuya.com/repository/maven-commercial-releases/" }
+        maven { url "https://maven-other.tuya.com/repository/maven-snapshots/" }
+        // JitPack for legacy libraries no longer on JCenter
+        maven { url "https://jitpack.io" }
+    }
+}
+
+// Fix dead JCenter dependencies - redirect to available versions on mavenCentral/google
+subprojects {
+    configurations.all {
+        resolutionStrategy {
+            // flexbox moved from com.google.android:flexbox to com.google.android.flexbox:flexbox
+            dependencySubstitution {
+                substitute(module("com.google.android:flexbox"))
+                    .using(module("com.google.android.flexbox:flexbox:3.0.0"))
+                    .because("Old flexbox coordinates no longer available, migrated to new artifact")
+            }
+            // Force recyclerview-animators to version available on mavenCentral
+            force("jp.wasabeef:recyclerview-animators:4.0.2")
+        }
+    }
+}
+
+def newBuildDir = rootProject.layout.buildDirectory.dir("../../build").get()
+rootProject.layout.buildDirectory.value(newBuildDir)
+
+subprojects {
+    def newSubprojectBuildDir = newBuildDir.dir(project.name)
+    project.layout.buildDirectory.value(newSubprojectBuildDir)
+}
+subprojects {
+    project.evaluationDependsOn(":app")
+}
+
+tasks.register("clean", Delete) {
+    delete rootProject.layout.buildDirectory
+}

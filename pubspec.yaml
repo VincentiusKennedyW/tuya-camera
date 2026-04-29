@@ -1,0 +1,39 @@
+name: poc_flutter_camera
+description: Proof of Concept - Tuya Camera Integration with Flutter
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.9.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # === APPROACH A: Official Tuya Flutter SDK ===
+  # Provides native P2P streaming, PTZ, device management
+  # Requires downloading native SDK from Tuya Developer Platform
+  tuya_flutter_ha_sdk: ^0.0.1
+
+  # === APPROACH B: RTSP Player (Alternative) ===
+  # Use this if going with Cloud API + RTSP approach
+  # flutter_vlc_player: ^7.4.0
+
+  # HTTP client for backend API communication
+  http: ^1.2.0
+
+  # QR code generation for camera pairing
+  qr_flutter: ^4.1.0
+
+  # State management (choose one for production)
+  # provider: ^6.1.0
+  # flutter_riverpod: ^2.5.0
+
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true

@@ -1,0 +1,90 @@
+plugins {
+    id "com.android.application"
+    id "kotlin-android"
+    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
+    id "dev.flutter.flutter-gradle-plugin"
+}
+
+def keystoreProperties = new Properties()
+def keystorePropertiesFile = rootProject.file('key.properties')
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+}
+
+android {
+    namespace "com.intynet.cam"
+    compileSdk flutter.compileSdkVersion
+    ndkVersion flutter.ndkVersion
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+
+    kotlinOptions {
+        jvmTarget = JavaVersion.VERSION_11.toString()
+    }
+
+    defaultConfig {
+        applicationId "com.intynet.cam"
+        minSdk 24
+        targetSdk flutter.targetSdkVersion
+        versionCode flutter.versionCode
+        versionName flutter.versionName
+        ndk {
+            abiFilters "armeabi-v7a", "arm64-v8a"
+        }
+    }
+
+    signingConfigs {
+        release {
+            keyAlias keystoreProperties['keyAlias']
+            keyPassword keystoreProperties['keyPassword']
+            storeFile file(keystoreProperties['storeFile'])
+            storePassword keystoreProperties['storePassword']
+        }
+    }
+
+    buildTypes {
+        release {
+            // TODO: Add your own signing config for the release build.
+            // Signing with the debug keys for now, so `flutter run --release` works.
+            signingConfig signingConfigs.release
+        }
+    }
+}
+
+// Note: Tuya SDK dependencies (thingsmart, thingsmart-ipcsdk, etc.)
+// are pulled automatically by the tuya_flutter_ha_sdk Flutter plugin.
+// Do NOT add them manually here to avoid version conflicts.
+
+// Fix duplicate commons-io classes: the standalone jar conflicts with
+// classes bundled inside thingsmart-basic-utils AAR.
+configurations.all {
+    exclude group: "commons-io", module: "commons-io"
+}
+
+dependencies {
+    // Tuya Security Algorithm - required native JNI library
+    // Downloaded from platform.tuya.com > App > Get Key
+    implementation fileTree(dir: "libs", include: ["*.aar"])
+
+    // Tuya Home SDK Core (ensure version matches your downloaded SDK, e.g., 6.2.2)
+    implementation "com.thingclips.smart:thingsmart:6.2.2"
+
+    // Tuya BizBundles BOM (aligns all BizBundles to version 6.2.16)
+    implementation platform("com.thingclips.smart:thingsmart-BizBundlesBom:6.2.16")
+
+    implementation 'com.thingclips.smart:thingsmart-ipcsdk:6.4.2'
+    // Example BizBundle: Device Activator
+    implementation "com.thingclips.smart:thingsmart-bizbundle-device_activator"
+
+    implementation "com.thingclips.smart:thingsmart-lock-sdk:6.0.1"
+
+    // SoLoader (required by Tuya SDK)
+    implementation "com.facebook.soloader:soloader:0.10.4+"
+}
+
+flutter {
+    source "../.."
+}
